@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mobile Connection Test</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #000;
+            color: #fff;
+        }
+        button {
+            padding: 15px 30px;
+            margin: 10px;
+            font-size: 16px;
+            background: #FF7B2F;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #1a1a1a;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .success { color: #34C759; }
+        .error { color: #FF3B30; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Mobile Connection Test</h1>
+    <p>Computer IP: <strong>10.86.243.88</strong></p>
+    
+    <button onclick="testHealth()">Test Health API</button>
+    <button onclick="testLogin()">Test Login API</button>
+    <button onclick="testMenu()">Test Menu API</button>
+    
+    <div id="result" class="result"></div>
+
+    <script>
+        const BASE_URL = 'http://10.86.243.88:3001/api';
+        const resultDiv = document.getElementById('result');
+
+        async function testHealth() {
+            resultDiv.innerHTML = '⏳ Testing health endpoint...';
+            try {
+                const response = await fetch(`${BASE_URL}/health`);
+                const data = await response.json();
+                resultDiv.innerHTML = `<div class="success">✅ Health Check Success!</div>\n${JSON.stringify(data, null, 2)}`;
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Health Check Failed!</div>\n${error.message}`;
+            }
+        }
+
+        async function testLogin() {
+            resultDiv.innerHTML = '⏳ Testing login endpoint...';
+            try {
+                const response = await fetch(`${BASE_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        id: 'student_test',
+                        password: 'student123'
+                    })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    resultDiv.innerHTML = `<div class="success">✅ Login Success!</div>\nUser: ${data.name}\nRole: ${data.role}\nBalance: ₹${data.balance}`;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Login Failed!</div>\n${JSON.stringify(data, null, 2)}`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Login Request Failed!</div>\n${error.message}`;
+            }
+        }
+
+        async function testMenu() {
+            resultDiv.innerHTML = '⏳ Testing menu endpoint...';
+            try {
+                const response = await fetch(`${BASE_URL}/menu`);
+                const data = await response.json();
+                resultDiv.innerHTML = `<div class="success">✅ Menu Loaded!</div>\nTotal Items: ${data.length}\n\nFirst Item:\n${JSON.stringify(data[0], null, 2)}`;
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Menu Request Failed!</div>\n${error.message}`;
+            }
+        }
+
+        // Auto-test on load
+        window.onload = () => {
+            testHealth();
+        };
+    </script>
+</body>
+</html>
